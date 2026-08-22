@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Shared Amp orb policy, pinned to a reviewed commit.
+common_setup_url="https://raw.githubusercontent.com/iainh/amp-orbs/fcb5e318e59d6374081a45bc7769acf01cee0dd2/orb-setup"
+temporary_setup="$(mktemp)"
+trap 'rm -f "$temporary_setup"' EXIT
+
+curl --fail --silent --show-error --location \
+  "$common_setup_url" \
+  --output "$temporary_setup"
+bash "$temporary_setup"
