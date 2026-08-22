@@ -1,0 +1,7 @@
+services:
+  guide:
+    command: npm run serve
+    health: /
+    portal:
+      title: Jujutsu 0.44 for Git users
+      description: Guided self-study resource with exercises and answer keys.

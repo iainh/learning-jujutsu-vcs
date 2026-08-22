@@ -1,0 +1,14 @@
+{
+  "name": "learning-jujutsu-vcs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-html.mjs",
+    "serve": "node scripts/serve-static.mjs",
+    "check": "npm run build && git diff --check"
+  },
+  "dependencies": {
+    "marked": "18.0.10",
+    "marked-gfm-heading-id": "4.1.4"
+  }
+}

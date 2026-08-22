@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A guided Jujutsu 0.44 learning resource for people familiar with Git.">
+  <title>Jujutsu 0.44 for Git users</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f6f4ef;
+      --surface: #fffdfa;
+      --surface-raised: #ffffff;
+      --text: #22211f;
+      --muted: #666159;
+      --border: #d9d3c8;
+      --accent: #4b3ca7;
+      --accent-soft: #ece9ff;
+      --code-background: #24222b;
+      --code-text: #f6f2ff;
+      --focus: #d14f00;
+      --shadow: 0 12px 32px rgb(31 25 17 / 8%);
+      --pane-padding: clamp(1.25rem, 2vw, 2rem);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 1.5rem;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 0.18em;
+    }
+
+    a:hover {
+      text-decoration-thickness: 0.14em;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 20;
+      top: 0.75rem;
+      left: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.35rem;
+      background: var(--text);
+      color: var(--surface);
+      transform: translateY(-160%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .page-shell {
+      display: grid;
+      grid-template-columns: minmax(16rem, 19rem) minmax(0, 1fr);
+      gap: clamp(1.25rem, 2.5vw, 2rem);
+      width: min(100% - 2rem, 76rem);
+      margin-inline: auto;
+      padding-block: 2rem 6rem;
+    }
+
+    .toc {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+      padding: var(--pane-padding);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .toc-title {
+      margin: 0 0 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .toc ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .toc li {
+      margin-block: 0.2rem;
+    }
+
+    .toc a {
+      display: block;
+      padding: 0.3rem 0.45rem;
+      border-radius: 0.3rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      line-height: 1.3;
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .toc-level-3 {
+      padding-left: 0.8rem;
+    }
+
+    .toc-level-3 a {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    main {
+      min-width: 0;
+      padding: var(--pane-padding);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    h1, h2, h3 {
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    h1 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(2.3rem, 7vw, 4.6rem);
+      color: var(--accent);
+    }
+
+    h2 {
+      margin-top: 3.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      font-size: clamp(1.55rem, 3vw, 2rem);
+    }
+
+    h3 {
+      margin-top: 2.25rem;
+      font-size: 1.25rem;
+    }
+
+    p, li {
+      max-width: 75ch;
+    }
+
+    strong {
+      font-weight: 750;
+    }
+
+    blockquote {
+      margin: 1.5rem 0;
+      padding: 0.75rem 1rem;
+      border-left: 0.3rem solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    blockquote > :first-child {
+      margin-top: 0;
+    }
+
+    blockquote > :last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      padding: 0.12em 0.3em;
+      border-radius: 0.25em;
+      background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+    }
+
+    pre {
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 1rem;
+      border: 1px solid #383440;
+      border-radius: 0.55rem;
+      background: var(--code-background);
+      color: var(--code-text);
+      line-height: 1.5;
+      tab-size: 2;
+    }
+
+    pre code {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 0.88rem;
+    }
+
+    table {
+      display: block;
+      width: max-content;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      min-width: 9rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--accent-soft);
+    }
+
+    details {
+      margin-block: 1rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      background: var(--surface-raised);
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    details[open] summary {
+      margin-bottom: 1rem;
+    }
+
+    input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--accent);
+    }
+
+    @media (max-width: 860px) {
+      .page-shell {
+        display: block;
+        width: min(100% - 1rem, 52rem);
+        padding-top: 0.5rem;
+      }
+
+      .toc {
+        position: static;
+        max-height: none;
+        margin-bottom: 1rem;
+      }
+
+      .toc-level-3 {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #17161a;
+        --surface: #201f24;
+        --surface-raised: #28262c;
+        --text: #f2eee6;
+        --muted: #bbb4a9;
+        --border: #454149;
+        --accent: #bdb3ff;
+        --accent-soft: #302b53;
+        --focus: #ffad70;
+        --shadow: 0 12px 32px rgb(0 0 0 / 30%);
+      }
+    }
+
+    @media print {
+      :root {
+        color-scheme: light;
+      }
+
+      body {
+        background: white;
+        color: black;
+      }
+
+      .page-shell {
+        display: block;
+        width: 100%;
+        padding: 0;
+      }
+
+      .toc {
+        position: static;
+        max-height: none;
+        box-shadow: none;
+      }
+
+      main {
+        border: 0;
+        box-shadow: none;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      pre {
+        white-space: pre-wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the learning resource</a>
+  <div class="page-shell">
+    <nav class="toc" aria-label="Learning resource contents">
+      <p class="toc-title">Contents</p>
+      <ol>
+        <li class="toc-level-2"><a href="#1-audience-and-assumptions">1. Audience and assumptions</a></li>
+<li class="toc-level-2"><a href="#2-what-you-will-be-able-to-do">2. What you will be able to do</a></li>
+<li class="toc-level-3"><a href="#alignment-map">Alignment map</a></li>
+<li class="toc-level-2"><a href="#3-prerequisite-diagnostic">3. Prerequisite diagnostic</a></li>
+<li class="toc-level-2"><a href="#4-set-up-a-safe-laboratory">4. Set up a safe laboratory</a></li>
+<li class="toc-level-2"><a href="#5-the-native-mental-model">5. The native mental model</a></li>
+<li class="toc-level-3"><a href="#transfer-map-from-git">Transfer map from Git</a></li>
+<li class="toc-level-2"><a href="#6-lesson-1-create-evolving-changes">6. Lesson 1: create evolving changes</a></li>
+<li class="toc-level-3"><a href="#retrieve-before-acting">Retrieve before acting</a></li>
+<li class="toc-level-3"><a href="#worked-example">Worked example</a></li>
+<li class="toc-level-3"><a href="#faded-practice">Faded practice</a></li>
+<li class="toc-level-2"><a href="#7-lesson-2-revise-a-stack-directly">7. Lesson 2: revise a stack directly</a></li>
+<li class="toc-level-3"><a href="#predict">Predict</a></li>
+<li class="toc-level-3"><a href="#worked-choice">Worked choice</a></li>
+<li class="toc-level-3"><a href="#independent-practice">Independent practice</a></li>
+<li class="toc-level-2"><a href="#8-lesson-3-select-revisions-with-revsets">8. Lesson 3: select revisions with revsets</a></li>
+<li class="toc-level-3"><a href="#predict-run-explain">Predict, run, explain</a></li>
+<li class="toc-level-3"><a href="#mixed-practice">Mixed practice</a></li>
+<li class="toc-level-2"><a href="#9-lesson-4-use-bookmarks-only-where-names-matter">9. Lesson 4: use bookmarks only where names matter</a></li>
+<li class="toc-level-3"><a href="#local-guided-practice">Local guided practice</a></li>
+<li class="toc-level-3"><a href="#remote-workflow">Remote workflow</a></li>
+<li class="toc-level-3"><a href="#discrimination-check">Discrimination check</a></li>
+<li class="toc-level-2"><a href="#10-lesson-5-debugging-and-safe-recovery-lab">10. Lesson 5: debugging and safe recovery lab</a></li>
+<li class="toc-level-3"><a href="#build-two-conflicting-changes">Build two conflicting changes</a></li>
+<li class="toc-level-3"><a href="#diagnose-before-repairing">Diagnose before repairing</a></li>
+<li class="toc-level-3"><a href="#inject-and-recover-an-operation-mistake">Inject and recover an operation mistake</a></li>
+<li class="toc-level-2"><a href="#11-independent-transfer-project">11. Independent transfer project</a></li>
+<li class="toc-level-3"><a href="#scenario">Scenario</a></li>
+<li class="toc-level-3"><a href="#assessment-rubric">Assessment rubric</a></li>
+<li class="toc-level-2"><a href="#12-retrieval-and-misconception-checks">12. Retrieval and misconception checks</a></li>
+<li class="toc-level-3"><a href="#misconceptions-to-commit-to-before-revealing-the-correction">Misconceptions to commit to before revealing the correction</a></li>
+<li class="toc-level-2"><a href="#13-answer-key-and-explanatory-feedback">13. Answer key and explanatory feedback</a></li>
+<li class="toc-level-2"><a href="#14-spaced-review-and-delayed-retention">14. Spaced review and delayed retention</a></li>
+<li class="toc-level-2"><a href="#15-sources-version-and-test-status">15. Sources, version and test status</a></li>
+<li class="toc-level-2"><a href="#16-maintainer-evaluation-checklist">16. Maintainer evaluation checklist</a></li>
+      </ol>
+    </nav>
+    <main id="main-content">
+      <h1 id="jujutsu-044-for-git-users">Jujutsu 0.44 for Git users</h1>
+<p>This guided, command-line resource teaches you to work in Jujutsu&#39;s model rather than translate Git commands one by one. You will build and rewrite a change stack, select revisions with revsets, exchange work through Git bookmarks, resolve a conflict and recover a repository operation.</p>
+<p><strong>Target version:</strong> Jujutsu (<code>jj</code>) 0.44.0, released 5 August 2026.<br>
+<strong>Format:</strong> Self-study, about 3 hours in three 45–60 minute sessions, plus a delayed check.<br>
+<strong>Environment:</strong> A terminal, <code>jj</code> 0.44.0 and Git 2.41.0 or newer. Commands use POSIX shell syntax. PowerShell users can make the same file edits with their usual tools.<br>
+<strong>Accessibility:</strong> This linear Markdown resource uses semantic headings, text descriptions for graphs and no colour-dependent instructions. It targets the content aspects of <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>; terminal and Markdown-renderer conformance remain environment-dependent.</p>
+<p>Do the prediction and practice prompts before opening the answer key. Smoothly following a demonstration is not the same as being able to choose and perform a workflow later.</p>
+<h2 id="1-audience-and-assumptions">1. Audience and assumptions</h2>
+<p>This resource assumes that you can already:</p>
+<ul>
+<li>create commits and branches in Git;</li>
+<li>read a commit graph and diff;</li>
+<li>use <code>fetch</code>, <code>rebase</code> or merge, and <code>push</code>;</li>
+<li>explain the working tree, index and <code>HEAD</code>; and</li>
+<li>recover a reachable Git commit with a reflog.</li>
+</ul>
+<p>It does not assume previous Jujutsu experience. The core path uses a local repository, so it won&#39;t modify a shared remote. The optional remote exercise needs a disposable remote that you may push to.</p>
+<h2 id="2-what-you-will-be-able-to-do">2. What you will be able to do</h2>
+<p>By the end, you should be able to produce this evidence without a command-substitution table:</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Performance evidence</th>
+<th>Success criterion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Explain and predict Jujutsu state</td>
+<td>Annotate a log with working-copy commit, change IDs, commit IDs and bookmarks; predict what an edit changes</td>
+<td>Correctly predict which ID and graph relationships remain stable</td>
+</tr>
+<tr>
+<td>2. Build and revise a change stack</td>
+<td>Create three described changes, amend an earlier one and reorganize content</td>
+<td>Final graph and diffs match the intended responsibilities, with no accidental changes</td>
+</tr>
+<tr>
+<td>3. Select work with revsets</td>
+<td>Write revsets for parents, ancestry paths and unpublished work</td>
+<td>Each expression selects exactly the intended revisions; explanation describes graph structure</td>
+</tr>
+<tr>
+<td>4. Exchange work safely through Git</td>
+<td>Fetch, track or create, move and push a bookmark</td>
+<td>Bookmark points to the intended change and the push scope is explicit</td>
+</tr>
+<tr>
+<td>5. Diagnose conflicts and recover mistakes</td>
+<td>Inspect evidence, resolve a first-class conflict, undo an operation and verify recovery</td>
+<td>Repository is conflict-free; restored state is demonstrated with <code>jj status</code>, <code>jj log</code> and <code>jj op log</code></td>
+</tr>
+</tbody></table>
+<h3 id="alignment-map">Alignment map</h3>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Prerequisite</th>
+<th>Instruction</th>
+<th>Guided practice</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Git object graph and <code>HEAD</code></td>
+<td>Native mental model; Lesson 1</td>
+<td>Predict IDs before editing</td>
+<td>Explain a fresh <code>jj log</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Git commit and rebase</td>
+<td>Lessons 1–2</td>
+<td>Worked stack, then faded amendment</td>
+<td>Transfer project stages 1–2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Git revision ranges</td>
+<td>Lesson 3</td>
+<td>Predict three revsets</td>
+<td>Write and justify project revsets</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Git refs and remotes</td>
+<td>Lesson 4</td>
+<td>Local bookmark workflow</td>
+<td>Transfer project stage 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Git conflicts and reflog</td>
+<td>Lesson 5</td>
+<td>Conflict/recovery lab</td>
+<td>Transfer project failure injection</td>
+</tr>
+</tbody></table>
+<h2 id="3-prerequisite-diagnostic">3. Prerequisite diagnostic</h2>
+<p>Answer from memory. Add a confidence rating from 0–100% beside each answer, then check the criteria. Confidence helps you find calibration gaps; it does not establish mastery.</p>
+<ol>
+<li><strong>Predict:</strong> You edit a tracked file, run <code>git add -p</code>, then edit it again. What differs among <code>git diff</code>, <code>git diff --cached</code> and <code>git show HEAD</code>?</li>
+<li><strong>Perform:</strong> In a disposable Git repository, create three commits and move the last two onto a different base without losing either.</li>
+<li><strong>Explain:</strong> What does <code>git log A..B</code> select? Is it necessarily a linear path from A to B?</li>
+<li><strong>Recover:</strong> After an accidental <code>git reset --hard HEAD~2</code>, identify the evidence you would inspect before changing more state.</li>
+</ol>
+<p><strong>Criteria and route:</strong></p>
+<ul>
+<li>For item 1, distinguish working tree, index and <code>HEAD</code>. If not, review <a href="https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository">Git&#39;s recording changes chapter</a>.</li>
+<li>For item 2, preserve the commits and verify their new parents. If not, review <a href="https://git-scm.com/book/en/v2/Git-Branching-Rebasing">Git branching and rebasing</a>.</li>
+<li>For item 3, state “ancestors of B excluding ancestors of A”; A and B need not be related. If not, review <a href="https://git-scm.com/docs/gitrevisions"><code>gitrevisions</code></a>.</li>
+<li>For item 4, inspect status and reflogs before resetting anything. If not, review <a href="https://git-scm.com/docs/git-reflog"><code>git reflog</code></a>.</li>
+</ul>
+<p>If all four are sound, skip directly to the native mental model. Otherwise remediate only the missed item, then return.</p>
+<h2 id="4-set-up-a-safe-laboratory">4. Set up a safe laboratory</h2>
+<p>Install the exact target release using an <a href="https://github.com/jj-vcs/jj/releases/tag/v0.44.0">official v0.44.0 binary</a>, or follow the <a href="https://docs.jj-vcs.dev/v0.44.0/install-and-setup/">version-pinned installation guide</a>. Common package-manager commands install the latest available release rather than necessarily 0.44.0:</p>
+<pre><code class="language-shell"># macOS or Linux with Homebrew
+brew install jj
+
+# Windows
+winget install jj-vcs.jj
+
+# From crates.io; needs Rust 1.88 or newer
+cargo install --locked --bin jj jj-cli
+</code></pre>
+<p>Verify rather than assume the versions:</p>
+<pre><code class="language-shell">jj --version
+git --version
+</code></pre>
+<p>Expected <code>jj</code> output begins with <code>jj 0.44.0</code>. Configure your identity if needed:</p>
+<pre><code class="language-shell">jj config set --user user.name &quot;Your Name&quot;
+jj config set --user user.email &quot;you@example.com&quot;
+</code></pre>
+<p>Create a disposable, colocated repository. Both <code>.jj</code> and <code>.git</code> will exist, and both tools share the working copy:</p>
+<pre><code class="language-shell">rm -rf /tmp/learn-jj
+jj git init /tmp/learn-jj
+cd /tmp/learn-jj
+jj status
+git status
+</code></pre>
+<p>On Windows, choose an empty temporary directory and run <code>jj git init &lt;path&gt;</code> there instead of using <code>rm</code> and <code>/tmp</code>.</p>
+<h2 id="5-the-native-mental-model">5. The native mental model</h2>
+<p>Start with these objects and actions, not Git command equivalents.</p>
+<pre><code class="language-text">                    rewrite
+stable change ID ─────────────▶ new commit ID
+       │                              │
+       │ identifies an evolving idea │ identifies one immutable version
+       └──────────────────────────────┘
+
+parent commit ◀── working-copy commit (@) ──▶ next empty change via `jj new`
+</code></pre>
+<ol>
+<li><strong>Your working copy is a commit.</strong> <code>@</code> names the working-copy commit and <code>@-</code> names its parent or parents. Most <code>jj</code> commands first snapshot file-system changes into <code>@</code>. There is no separate index.</li>
+<li><strong>A change can evolve.</strong> Rewriting a revision produces a new Git-compatible commit ID but normally preserves its Jujutsu change ID. Prefer change IDs when referring to evolving work.</li>
+<li><strong>A new commit starts work; it does not finish work.</strong> <code>jj new</code> creates a new working-copy commit. <code>jj commit -m …</code> is convenient shorthand that describes the current commit and starts a new one.</li>
+<li><strong>History editing is ordinary.</strong> Commands rewrite the selected commits and automatically rebase descendants. Immutable revisions, normally trunk and its ancestors, protect shared history.</li>
+<li><strong>Names are optional until exchange.</strong> A bookmark is a movable name like a Git branch, but there is no active or checked-out bookmark. Creating a child does not advance a bookmark automatically.</li>
+<li><strong>Conflicts are data.</strong> A rebase or merge may complete while recording a conflict in a commit. There is no interrupted rebase to continue.</li>
+<li><strong>Repository operations are versioned.</strong> <code>jj op log</code> records whole-repository state. <code>jj undo</code>, <code>jj op revert</code> and <code>jj op restore</code> recover operations, not only individual refs.</li>
+</ol>
+<h3 id="transfer-map-from-git">Transfer map from Git</h3>
+<table>
+<thead>
+<tr>
+<th>Known Git concept</th>
+<th>Jujutsu concept</th>
+<th>Transfer type</th>
+<th>What transfers</th>
+<th>Operational difference and likely error</th>
+<th>Analogy exit point</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Commit</td>
+<td>Commit plus change</td>
+<td>Partial analogy</td>
+<td>Snapshot, parents, author and message</td>
+<td>A change ID survives rewrites while commit ID changes; treating both as hashes loses the stable handle</td>
+<td>Identify an evolving change without mentioning Git</td>
+</tr>
+<tr>
+<td>Working tree + index + <code>HEAD</code></td>
+<td>Working-copy commit <code>@</code></td>
+<td>Negative transfer</td>
+<td>Files still represent checked-out content</td>
+<td>No index; nearly every command snapshots files into <code>@</code>; waiting to “stage” is unnecessary</td>
+<td>Predict <code>jj status</code> and <code>jj diff</code> directly</td>
+</tr>
+<tr>
+<td><code>git commit</code></td>
+<td><code>jj describe</code>, <code>jj new</code>, <code>jj commit</code></td>
+<td>Weak analogy</td>
+<td>Described snapshots form history</td>
+<td><code>jj new</code> begins the next change; “commit means finish” reverses the timing</td>
+<td>Choose <code>new</code>, <code>describe</code> or <code>commit</code> by intended state transition</td>
+</tr>
+<tr>
+<td>Branch</td>
+<td>Bookmark</td>
+<td>Partial analogy</td>
+<td>Named movable ref, mapped to a Git branch</td>
+<td>No current bookmark and no automatic movement when adding descendants</td>
+<td>Place a bookmark explicitly for exchange</td>
+</tr>
+<tr>
+<td>Revision expressions</td>
+<td>Revsets</td>
+<td>Direct transfer with extensions</td>
+<td>IDs, ancestry and set operations</td>
+<td><code>A..B</code> transfers, but revsets are a full set language; unquoted operators may be parsed by the shell</td>
+<td>Describe the selected set before running a command</td>
+</tr>
+<tr>
+<td>Interactive rebase</td>
+<td>Direct rewrite plus descendant rebasing</td>
+<td>Negative transfer</td>
+<td>History can be reorganized</td>
+<td>No rebase todo list for common edits; editing an old change rewrites descendants automatically</td>
+<td>Select the target change and desired transformation directly</td>
+</tr>
+<tr>
+<td>Conflicted rebase state</td>
+<td>Conflict stored in a commit</td>
+<td>Negative transfer</td>
+<td>Resolve file content and verify</td>
+<td>The operation completes; looking for <code>--continue</code> applies the wrong model</td>
+<td>Find <code>conflicts()</code> and repair the conflicted change</td>
+</tr>
+<tr>
+<td>Reflog</td>
+<td>Operation log and evolution log</td>
+<td>Partial analogy</td>
+<td>Earlier state remains inspectable</td>
+<td>Operation log covers repository-wide operations; <code>jj evolog</code> tracks versions of one change</td>
+<td>Choose operation recovery or change-content recovery from evidence</td>
+</tr>
+</tbody></table>
+<h2 id="6-lesson-1-create-evolving-changes">6. Lesson 1: create evolving changes</h2>
+<p><strong>Orienting problem:</strong> You have started a feature, but “save a commit at the end” is the wrong timing model. What records your edits now, and what starts the next unit of work?</p>
+<h3 id="retrieve-before-acting">Retrieve before acting</h3>
+<p>From Git, recall what object <code>HEAD</code> identifies and where unstaged bytes live. Now predict: after editing a file and running <code>jj status</code>, does <code>@</code> get a new change ID, a new commit ID, both or neither?</p>
+<h3 id="worked-example">Worked example</h3>
+<pre><code class="language-shell">printf &#39;Serve tea\n&#39; &gt; plan.txt
+jj status
+jj describe -m &quot;Add initial plan&quot;
+jj log -r &#39;@ | @-&#39;
+
+printf &#39;Use a warmed pot\n&#39; &gt;&gt; plan.txt
+jj status
+jj diff --git
+jj new -m &quot;Document timing&quot;
+printf &#39;Steep for four minutes\n&#39; &gt; timing.txt
+jj status
+</code></pre>
+<p>Read the state after each command:</p>
+<ul>
+<li>The first <code>jj status</code> snapshots <code>plan.txt</code> into <code>@</code>.</li>
+<li><code>jj describe</code> rewrites <code>@</code>: its change ID stays stable and its commit ID changes.</li>
+<li>The second edit again rewrites the same change on the next Jujutsu command.</li>
+<li><code>jj new</code> makes “Document timing” the new <code>@</code>; “Add initial plan” becomes <code>@-</code>.</li>
+<li><code>timing.txt</code> belongs to the new working-copy change without <code>add</code>.</li>
+</ul>
+<p>Run <code>jj log -r &#39;::@&#39;</code> and identify the virtual root, both described changes and <code>@</code>.</p>
+<h3 id="faded-practice">Faded practice</h3>
+<p>Without copying the worked steps:</p>
+<ol>
+<li>Finish “Document timing” and start an empty change named “Add serving notes”.</li>
+<li>Add <code>serving.txt</code> to that change.</li>
+<li>Show only the current change and its parent.</li>
+<li>Predict which IDs change if you append a line and run <code>jj diff</code>; then test.</li>
+</ol>
+<p><strong>Feedback after your attempt:</strong> Use <code>jj new -m &quot;Add serving notes&quot;</code> to start the third change and <code>jj log -r &#39;@ | @-&#39;</code> to inspect two revisions. The current change ID should remain stable across the appended edit; the commit ID changes. If you reached for <code>git add</code>, correct the model: tracked working-copy content is already part of <code>@</code> when Jujutsu snapshots it.</p>
+<h2 id="7-lesson-2-revise-a-stack-directly">7. Lesson 2: revise a stack directly</h2>
+<p><strong>Orienting problem:</strong> A review asks you to add a line to the first change in your three-change stack. Git habits suggest fixup commits and interactive rebase. Jujutsu lets you address the target change directly.</p>
+<h3 id="predict">Predict</h3>
+<p>Before running anything, draw this graph and mark what must be rewritten if “Add initial plan” changes:</p>
+<pre><code class="language-text">Add initial plan ── Document timing ── Add serving notes (@)
+</code></pre>
+<h3 id="worked-choice">Worked choice</h3>
+<p>Two valid workflows serve different intentions:</p>
+<ul>
+<li><code>jj edit &lt;revision&gt;</code> makes that revision the working-copy commit. Use it when you want to keep editing the target directly.</li>
+<li>Make a fix in a child, inspect its isolated diff, then <code>jj squash --into &lt;revision&gt;</code> to move content to the target. Use it when review before incorporation matters.</li>
+</ul>
+<p>Use the second workflow:</p>
+<pre><code class="language-shell">printf &#39;Check water temperature\n&#39; &gt;&gt; plan.txt
+jj diff --git
+jj squash --into &#39;subject(exact:&quot;Add initial plan&quot;)&#39; plan.txt
+jj log -r &#39;::@&#39;
+jj diff -r &#39;subject(exact:&quot;Add initial plan&quot;)&#39; --git
+</code></pre>
+<p><code>jj squash --into</code> moves the selected path&#39;s current-change diff into the target. Descendants rebase automatically. Their change IDs remain stable, but their commit IDs change because their parent chain changed.</p>
+<h3 id="independent-practice">Independent practice</h3>
+<p>The serving change accidentally contains one timing line and one serving line. Produce this final responsibility split:</p>
+<ul>
+<li>“Document timing” owns all timing content.</li>
+<li>“Add serving notes” owns only serving content.</li>
+</ul>
+<p>Use <code>jj diff -r &lt;revision&gt;</code> to inspect each change. Choose one:</p>
+<ul>
+<li><code>jj squash --into &lt;target&gt; &lt;paths&gt;</code> when whole paths align with the target;</li>
+<li><code>jj squash -i --into &lt;target&gt;</code> when only selected hunks align; or</li>
+<li><code>jj split</code> when one change should become sequential changes.</li>
+</ul>
+<p>Explain your choice in one sentence before running it. The success evidence is the diff of each revision, not merely a clean <code>jj status</code>.</p>
+<p><strong>Optional depth:</strong> <code>jj absorb -i</code> can distribute selected working-copy hunks to recent commits that last changed those lines. It leaves ambiguous hunks in the source. Learn direct selection first; automation is safer once you can verify its decisions.</p>
+<h2 id="8-lesson-3-select-revisions-with-revsets">8. Lesson 3: select revisions with revsets</h2>
+<p>A revset describes a set in the revision graph. Quote expressions in the shell.</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@</code></td>
+<td>Current working-copy commit</td>
+</tr>
+<tr>
+<td><code>@-</code>, <code>@--</code></td>
+<td>Parent, then grandparent</td>
+</tr>
+<tr>
+<td><code>::@</code></td>
+<td><code>@</code> and all ancestors, including virtual root</td>
+</tr>
+<tr>
+<td><code>trunk()..@</code></td>
+<td>Ancestors of <code>@</code> that aren&#39;t ancestors of trunk</td>
+</tr>
+<tr>
+<td><code>A::B</code></td>
+<td>Descendants of A that are also ancestors of B, including endpoints</td>
+</tr>
+<tr>
+<td><code>A..B</code></td>
+<td>Ancestors of B excluding ancestors of A; same set meaning as Git</td>
+</tr>
+<tr>
+<td><code>mine() &amp; mutable()</code></td>
+<td>Your mutable revisions</td>
+</tr>
+<tr>
+<td><code>conflicts()</code></td>
+<td>Revisions containing conflicts</td>
+</tr>
+<tr>
+<td>`bookmarks()</td>
+<td>tags()`</td>
+</tr>
+</tbody></table>
+<p>Operators bind in this order: postfix (<code>-</code>, <code>+</code>), ranges (<code>::</code>, <code>..</code>), complement <code>~</code>, intersection/difference (<code>&amp;</code>, infix <code>~</code>), then union <code>|</code>. Use parentheses when your reader would otherwise need to remember precedence.</p>
+<h3 id="predict-run-explain">Predict, run, explain</h3>
+<p>For each expression, write the expected change descriptions before running it:</p>
+<pre><code class="language-shell">jj log -r &#39;@-&#39;
+jj log -r &#39;root()::@&#39;
+jj log -r &#39;mine() &amp; mutable() &amp; ~empty()&#39;
+</code></pre>
+<p>Then answer:</p>
+<ol>
+<li>Why can <code>jj log -r &#39;A..B&#39;</code> include a revision not on an ancestry path from A to B?</li>
+<li>Which expression means the actual ancestry path including A and B?</li>
+<li>Why might a command such as <code>jj edit &#39;mine()&#39;</code> fail even when the revset is valid?</li>
+</ol>
+<p><strong>Check after attempting:</strong> <code>A..B</code> is a set difference, not a path; use <code>A::B</code> for descendants of A that are ancestors of B. <code>edit</code> needs exactly one revision, while <code>mine()</code> may select many.</p>
+<h3 id="mixed-practice">Mixed practice</h3>
+<p>Write, then execute, revsets for:</p>
+<ol>
+<li>non-empty mutable revisions by you;</li>
+<li>all revisions between trunk and your working copy, including trunk;</li>
+<li>revisions not yet on any remote bookmark; and</li>
+<li>conflicted revisions, if any.</li>
+</ol>
+<p>The answer key includes one valid expression for each.</p>
+<h2 id="9-lesson-4-use-bookmarks-only-where-names-matter">9. Lesson 4: use bookmarks only where names matter</h2>
+<p>Bookmarks are named pointers mapped to Git branches. They follow a revision when Jujutsu rewrites it, but they do not advance merely because you create a child. There is no checked-out bookmark.</p>
+<h3 id="local-guided-practice">Local guided practice</h3>
+<pre><code class="language-shell">jj bookmark create tea-plan -r @
+jj bookmark list
+jj new -m &quot;Try alternate garnish&quot;
+jj log -r &#39;tea-plan | @&#39;
+</code></pre>
+<p>Predict first: after <code>jj new</code>, which revision does <code>tea-plan</code> name? It remains on the revision where you created it. Move it explicitly only if the new change belongs in the published stack:</p>
+<pre><code class="language-shell">jj bookmark move tea-plan --to @
+</code></pre>
+<h3 id="remote-workflow">Remote workflow</h3>
+<p>On a real clone, use:</p>
+<pre><code class="language-shell">jj git fetch
+jj bookmark list --all
+jj new trunk()
+# create and describe one or more changes
+jj git push -c @-
+</code></pre>
+<p><code>jj git push -c @-</code> pushes the selected change and creates a generated bookmark if needed. For a deliberate name:</p>
+<pre><code class="language-shell">jj bookmark create tea-plan -r @-
+jj git push --bookmark tea-plan
+</code></pre>
+<p>When collaborating on an existing remote bookmark:</p>
+<pre><code class="language-shell">jj bookmark track tea-plan --remote=origin
+jj git fetch --remote origin
+</code></pre>
+<p>Tracked remote bookmarks propagate fetched movement to the same-named local bookmark. A push checks the remote against Jujutsu&#39;s last-seen position, much like <code>git push --force-with-lease</code>, and refuses unsafe or conflicted updates.</p>
+<blockquote>
+<p><strong>Version warning:</strong> Examples using <code>jj git push --allow-new</code> are stale for 0.44.0; that removed option is unnecessary. Also, <code>jj git push --all</code> now includes tracked tags as well as bookmarks. Prefer explicit scope while learning.</p>
+</blockquote>
+<h3 id="discrimination-check">Discrimination check</h3>
+<p>Choose and justify the action:</p>
+<ol>
+<li>Start anonymous local work from the latest default remote line.</li>
+<li>Publish the parent of an empty working-copy change without choosing a name.</li>
+<li>Keep following a colleague&#39;s existing <code>review</code> bookmark.</li>
+<li>Put your existing local bookmark at the current change.</li>
+</ol>
+<p>Do not check syntax first. Name the desired state transition, then use <code>jj help bookmark</code> or <code>jj help git push</code> to confirm syntax.</p>
+<h2 id="10-lesson-5-debugging-and-safe-recovery-lab">10. Lesson 5: debugging and safe recovery lab</h2>
+<p>This lab creates a conflict deliberately. Use a new disposable repository so selectors are deterministic.</p>
+<h3 id="build-two-conflicting-changes">Build two conflicting changes</h3>
+<pre><code class="language-shell">cd /tmp
+rm -rf jj-recovery-lab
+jj git init jj-recovery-lab
+cd jj-recovery-lab
+
+printf &#39;one\n&#39; &gt; story.txt
+jj describe -m &quot;Base&quot;
+
+jj new -m &quot;Left&quot;
+printf &#39;left\n&#39; &gt; story.txt
+
+jj new &#39;subject(exact:&quot;Base&quot;)&#39; -m &quot;Right&quot;
+printf &#39;right\n&#39; &gt; story.txt
+</code></pre>
+<p>Before the next command, draw the graph. Then merge the two revisions by creating a working-copy change with both as parents:</p>
+<pre><code class="language-shell">jj new &#39;subject(exact:&quot;Left&quot;)&#39; &#39;subject(exact:&quot;Right&quot;)&#39; -m &quot;Merge both&quot;
+jj status
+jj log -r &#39;conflicts() | @&#39;
+</code></pre>
+<p>The command succeeds and <code>@</code> contains a two-sided conflict. There is no merge or rebase to continue.</p>
+<h3 id="diagnose-before-repairing">Diagnose before repairing</h3>
+<ol>
+<li>Inspect <code>jj status</code> and <code>jj log -r &#39;conflicts()&#39;</code>.</li>
+<li>Read <code>story.txt</code>. Jujutsu materializes labelled conflict markers.</li>
+<li>State the hypothesis: both parents replaced the same base line, so automatic merge cannot choose a result.</li>
+<li>Test the hypothesis with <code>jj diff --from &#39;subject(exact:&quot;Base&quot;)&#39; --to &#39;subject(exact:&quot;Left&quot;)&#39;</code> and repeat for “Right”.</li>
+</ol>
+<p>Resolve only after the evidence supports the hypothesis:</p>
+<pre><code class="language-shell">printf &#39;left + right\n&#39; &gt; story.txt
+jj status
+jj log -r &#39;conflicts()&#39;
+</code></pre>
+<p>Success means <code>status</code> has no unresolved-conflict warning and <code>conflicts()</code> selects nothing. If using a merge tool instead, run <code>jj resolve</code>; inspect with <code>jj diff</code> afterwards.</p>
+<h3 id="inject-and-recover-an-operation-mistake">Inject and recover an operation mistake</h3>
+<p>Accidentally abandon “Right”, inspect the consequence, then recover:</p>
+<pre><code class="language-shell">jj abandon &#39;subject(exact:&quot;Right&quot;)&#39;
+jj status
+jj op log -n 5
+jj undo
+jj log -r &#39;subject(exact:&quot;Right&quot;)&#39;
+jj op log -n 5
+</code></pre>
+<p><code>jj undo</code> reverses the most recent operation. For a non-latest mistake, inspect operations with <code>jj op log -p</code>, preview historical state with <code>jj --at-op=&lt;operation-id&gt; log</code>, then choose:</p>
+<ul>
+<li><code>jj op revert &lt;operation-id&gt;</code> to revert one operation while retaining later work; or</li>
+<li><code>jj op restore &lt;operation-id&gt;</code> to restore repository state to that operation.</li>
+</ul>
+<p>Use <code>jj evolog -r &lt;change&gt;</code> when the repository graph is right but you need an earlier version of one evolving change. This distinction is the recovery decision: operation history answers “what happened to the repository?”, while evolution history answers “how did this change evolve?”</p>
+<h2 id="11-independent-transfer-project">11. Independent transfer project</h2>
+<p>Do this in a fresh repository without following lesson commands line by line. You may use <code>jj help</code> and the official documentation after making each initial choice.</p>
+<h3 id="scenario">Scenario</h3>
+<p>Build a three-change stack for a tiny command-line program:</p>
+<ol>
+<li>add a function that formats a greeting;</li>
+<li>add tests in a second change; and</li>
+<li>add usage documentation in a third change.</li>
+</ol>
+<p>Then complete these changed-context requirements:</p>
+<ol>
+<li>A reviewer asks you to add punctuation handling to the first change. Amend that change directly or move an isolated fix into it. Explain why you chose the method.</li>
+<li>One test was accidentally added to the documentation change. Move only that test to the test change and verify every revision&#39;s diff.</li>
+<li>Write a revset that selects your non-empty mutable stack but not the empty working-copy commit. Explain the set, not its punctuation.</li>
+<li>Place a named bookmark on the publishable head. Show that creating a new private child doesn&#39;t advance it.</li>
+<li>Cause a safe, local mistake by abandoning the test change. Diagnose the rewritten graph from <code>jj log</code> and recover it through the operation log.</li>
+<li>Create a conflicting alternative to the greeting change, merge the alternatives, diagnose the conflicting inputs and resolve them. Do not use a <code>--continue</code> command.</li>
+</ol>
+<h3 id="assessment-rubric">Assessment rubric</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Meets criterion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>State model</td>
+<td>Correctly explains <code>@</code>, change ID versus commit ID, and why descendants rewrite</td>
+</tr>
+<tr>
+<td>Stack quality</td>
+<td>Three responsibilities are visible in revision-level diffs; no accidental content remains</td>
+</tr>
+<tr>
+<td>Selection</td>
+<td>Revset selects exactly the intended work and the explanation matches graph-set semantics</td>
+</tr>
+<tr>
+<td>Exchange boundary</td>
+<td>Bookmark is explicitly placed and its non-advancement is demonstrated</td>
+</tr>
+<tr>
+<td>Diagnosis</td>
+<td>Evidence precedes repair; explanation identifies competing inputs or mistaken operation</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Restored revisions and conflict-free state are verified, not assumed</td>
+</tr>
+</tbody></table>
+<p>Passing requires all six dimensions. Syntax mistakes are acceptable if you use help, correct them and leave evidence of the intended final state.</p>
+<h2 id="12-retrieval-and-misconception-checks">12. Retrieval and misconception checks</h2>
+<p>Answer without notes. Mix explanation and production rather than selecting from options.</p>
+<ol>
+<li>You edit a file and run <code>jj log</code>. What object is updated, and which identifier should remain stable?</li>
+<li>Why doesn&#39;t <code>jj new</code> advance a bookmark?</li>
+<li>Produce the revset for the parent of the working copy and for the ancestry path from trunk through the working copy.</li>
+<li>A rebase reports conflicts but returns successfully. What state are you in, and what should you inspect?</li>
+<li>Contrast <code>jj undo</code>, <code>jj op revert &lt;id&gt;</code> and <code>jj op restore &lt;id&gt;</code>.</li>
+<li>You need to fix two unambiguous lines in different changes in a stack. Compare direct <code>squash --into</code> with <code>absorb -i</code>.</li>
+<li>Why can frequent mutating Git commands in a colocated workspace be confusing even though colocation supports both tools?</li>
+<li>Your Git instinct says “stage half, commit, then stage the rest”. Produce a native Jujutsu plan.</li>
+</ol>
+<h3 id="misconceptions-to-commit-to-before-revealing-the-correction">Misconceptions to commit to before revealing the correction</h3>
+<ul>
+<li><strong>“The working copy isn&#39;t committed until <code>jj commit</code>.”</strong> Predict what <code>jj status</code> shows after an edit.</li>
+<li><strong>“A bookmark is my current branch.”</strong> Predict its target after <code>jj new</code>.</li>
+<li><strong>“A successful rebase has no conflicts.”</strong> Predict <code>jj log -r &#39;conflicts()&#39;</code> after a conflicting rewrite.</li>
+<li><strong>“The change ID is another abbreviation of the Git hash.”</strong> Predict both IDs after <code>jj describe</code>.</li>
+<li><strong>“Undo means reset the current pointer.”</strong> Predict whether abandoning two revisions and moving a bookmark can be recovered as one operation.</li>
+</ul>
+<h2 id="13-answer-key-and-explanatory-feedback">13. Answer key and explanatory feedback</h2>
+<p>Attempt the relevant prompt before expanding an answer.</p>
+<details>
+<summary>Lesson 3 mixed practice</summary><ol>
+<li><code>mine() &amp; mutable() &amp; ~empty()</code> intersects authorship and mutability, then removes empty revisions.</li>
+<li><code>trunk()::@</code> selects descendants of trunk that are ancestors of <code>@</code>, including endpoints. It can be empty if trunk isn&#39;t an ancestor of <code>@</code>.</li>
+<li><code>remote_bookmarks()..</code> selects revisions that aren&#39;t ancestors of any remembered remote bookmark. To limit the result to your current line, use <code>remote_bookmarks()..@</code>.</li>
+<li><code>conflicts()</code> selects visible revisions containing conflicts.</li>
+</ol>
+<p>If your expression returned extra revisions, inspect the graph and identify whether you needed an intersection (<code>&amp;</code>), set difference (<code>~</code>) or ancestry-path range (<code>::</code>). Don&#39;t fix it by adding individual IDs.</p>
+</details><details>
+<summary>Lesson 4 discrimination check</summary><ol>
+<li><code>jj git fetch</code>, then <code>jj new trunk()</code>. <code>trunk()</code> resolves the configured default line.</li>
+<li><code>jj git push -c @-</code>. The <code>-c</code>/<code>--change</code> form can generate a bookmark for the selected change.</li>
+<li><code>jj bookmark track review --remote=origin</code>, followed by <code>jj git fetch --remote origin</code> when you want the latest remote state.</li>
+<li><code>jj bookmark move &lt;name&gt; --to @</code>. Use <code>create</code> instead if it doesn&#39;t exist.</li>
+</ol>
+<p>The key discrimination is whether you are selecting a base, publishing a change, establishing remote tracking or moving a local name.</p>
+</details><details>
+<summary>Retrieval and misconception checks</summary><ol>
+<li>The next Jujutsu command snapshots the files by rewriting working-copy commit <code>@</code>. Its change ID normally remains stable; its commit ID changes.</li>
+<li>A bookmark is an explicit named pointer, not an active line that follows new children. It follows rewrites of its target, not arbitrary descendant creation.</li>
+<li><code>@-</code> selects the parent or parents. <code>trunk()::@</code> selects the inclusive ancestry path.</li>
+<li>The operation completed and stored conflicts in revisions. Inspect <code>jj status</code>, <code>jj log -r &#39;conflicts()&#39;</code>, the file markers and relevant input diffs; resolve in a change rather than looking for <code>rebase --continue</code>.</li>
+<li><code>undo</code> reverses the latest operation; <code>op revert</code> reverses a selected operation while preserving later operations; <code>op restore</code> returns the whole repository view to a selected operation.</li>
+<li>Direct squash is more predictable when you know each destination. <code>absorb -i</code> can distribute selected hunks by line history, but leaves ambiguous hunks for manual placement. Verify revision-level diffs either way.</li>
+<li>Automatic import/export keeps views synchronized, but Git may attach <code>HEAD</code> to branches, use an ignored index or create in-progress states that Jujutsu doesn&#39;t model. Prefer read-only Git tools and Jujutsu for mutation while learning.</li>
+<li>Put all work in the working-copy commit, then use <code>jj split</code> interactively or by paths. This replaces index choreography with two real changes that can still be rewritten.</li>
+</ol>
+<p>Misconception corrections: <code>jj status</code> snapshots edits into <code>@</code>; bookmarks don&#39;t automatically advance; conflicts can be committed data after a successful operation; change and commit IDs have different stability; the operation log can recover a whole multi-object repository operation.</p>
+</details><h2 id="14-spaced-review-and-delayed-retention">14. Spaced review and delayed retention</h2>
+<p>These intervals are a practical schedule, not a universal optimum. Widen or shorten them so retrieval remains effortful but achievable.</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>Closed-note retrieval</th>
+<th>Changed-context performance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>End of each session</td>
+<td>Draw the object model and write three commands or revsets from memory</td>
+<td>Explain one error you made using state evidence</td>
+</tr>
+<tr>
+<td>1 day later</td>
+<td>Answer checks 1–5 without notes; rate confidence first</td>
+<td>Build a two-change stack in a different language or file layout</td>
+</tr>
+<tr>
+<td>3–4 days later</td>
+<td>Reproduce bookmark and recovery decisions from prompts only</td>
+<td>Repair a deliberately misplaced hunk and an abandoned revision</td>
+</tr>
+<tr>
+<td>1–2 weeks later</td>
+<td>Explain all negative-transfer rows without Git command translation</td>
+<td>Complete the transfer project or a real low-risk task; consult docs only after an initial plan</td>
+</tr>
+</tbody></table>
+<p>Compare confidence with actual performance. Revisit the smallest failed model or procedure, perform a similar but non-identical task, then schedule another delayed check. One successful, immediate run is evidence of current performance, not durable learning.</p>
+<p>Reusable retrieval prompts:</p>
+<ul>
+<li>Draw the relationship among file-system state, <code>@</code>, change ID and commit ID.</li>
+<li>Given a graph, write a revset before writing a command.</li>
+<li>Given an intended edit, choose <code>edit</code>, <code>squash</code>, <code>split</code> or <code>absorb</code> and justify the boundary.</li>
+<li>Given an error, name the evidence that distinguishes operation recovery from change evolution.</li>
+</ul>
+<h2 id="15-sources-version-and-test-status">15. Sources, version and test status</h2>
+<p>Technical claims use official, version-pinned Jujutsu sources unless noted. Accessed 22 August 2026:</p>
+<ul>
+<li><a href="https://github.com/jj-vcs/jj/releases/tag/v0.44.0">Jujutsu 0.44.0 release</a>: exact version, release date and release changes.</li>
+<li><a href="https://docs.jj-vcs.dev/v0.44.0/install-and-setup/">Installation and setup, v0.44.0</a>: supported installation and initial configuration.</li>
+<li><a href="https://docs.jj-vcs.dev/v0.44.0/tutorial/">Official tutorial, v0.44.0</a>: working-copy commits, changes, basic revsets, conflicts, rewriting and undo.</li>
+<li><a href="https://docs.jj-vcs.dev/v0.44.0/git-experts/">Jujutsu for Git experts, v0.44.0</a>: index alternatives, direct history editing, operation log, evolution log and absorb.</li>
+<li><a href="https://docs.jj-vcs.dev/v0.44.0/working-copy/">Working copy</a>, <a href="https://docs.jj-vcs.dev/v0.44.0/bookmarks/">bookmarks</a>, <a href="https://docs.jj-vcs.dev/v0.44.0/conflicts/">conflicts</a> and <a href="https://docs.jj-vcs.dev/v0.44.0/operation-log/">operation log</a>: native object and recovery models.</li>
+<li><a href="https://docs.jj-vcs.dev/v0.44.0/revsets/">Revsets, v0.44.0</a>: operators, functions, precedence and range semantics.</li>
+<li><a href="https://docs.jj-vcs.dev/v0.44.0/git-compatibility/">Git compatibility, v0.44.0</a>: colocation, automatic synchronization and limitations.</li>
+<li><a href="https://docs.jj-vcs.dev/v0.44.0/github/">GitHub workflow, v0.44.0</a>: generated and named bookmark push workflows.</li>
+<li><a href="https://docs.jj-vcs.dev/v0.44.0/changelog/#0440-2026-08-05">Jujutsu 0.44.0 changelog</a>: removed options and current tag, <code>run</code>, revset and <code>absorb</code> behaviour.</li>
+</ul>
+<p><strong>Tested:</strong> The repository initialization, change-ID stability, stacked changes, revset selectors, bookmarks, two-parent conflict, manual resolution, <code>abandon</code>, operation log and <code>undo</code> examples were run on Linux x86-64 with <code>jj 0.44.0-af45d57de7163cc5f17f3df178a31577e4951ea3</code> and Git 2.55.0. Run <a href="scripts/verify-examples.sh"><code>scripts/verify-examples.sh</code></a> to repeat the non-interactive checks with your installed <code>jj</code>. Interactive editors and network push examples were checked against official v0.44.0 documentation but not executed against a shared remote.</p>
+<p><strong>Confidence:</strong> High for core local workflows and syntax tested on 0.44.0; high for remote semantics documented for 0.44.0; moderate for platform-specific shell ergonomics outside Linux because those commands were not run on macOS or Windows.</p>
+<p>Instructional design applies retrieval, worked-example fading, feedback, mixed discrimination and delayed transfer based on established research syntheses. These choices support learning on average under relevant conditions; they do not guarantee transfer for a particular learner. Starting points include <a href="https://doi.org/10.1177/1529100612453266">Dunlosky et al. (2013)</a>, <a href="https://doi.org/10.1037/a0037559">Rowland (2014)</a>, <a href="https://doi.org/10.1037/bul0000209">Brunmair and Richter (2019)</a>, <a href="https://doi.org/10.3102/00346543070002181">Atkinson et al. (2000)</a>, <a href="https://doi.org/10.3102/0034654307313795">Shute (2008)</a> and <a href="https://doi.org/10.17226/24783">How People Learn II (2018)</a>.</p>
+<h2 id="16-maintainer-evaluation-checklist">16. Maintainer evaluation checklist</h2>
+<p>Before updating or publishing this guide:</p>
+<ul>
+<li><input disabled="" type="checkbox"> Pin the newest stable <code>jj</code> version and compare its changelog with 0.44.0.</li>
+<li><input disabled="" type="checkbox"> Run <code>scripts/verify-examples.sh</code> with that exact version.</li>
+<li><input disabled="" type="checkbox"> Re-test interactive and remote commands changed by the release notes.</li>
+<li><input disabled="" type="checkbox"> Confirm every outcome still has aligned practice and performance evidence.</li>
+<li><input disabled="" type="checkbox"> Check that prompts require an overt attempt before answers.</li>
+<li><input disabled="" type="checkbox"> Check that examples fade support and recur in delayed, mixed practice.</li>
+<li><input disabled="" type="checkbox"> Preserve misconception checks, state-based diagnosis, safe recovery and novel transfer.</li>
+<li><input disabled="" type="checkbox"> Validate heading order, link purpose, code-block labels and non-colour communication.</li>
+<li><input disabled="" type="checkbox"> Pilot with representative Git users; record observed errors, delayed performance and resulting revisions.</li>
+<li><input disabled="" type="checkbox"> Treat satisfaction as usability evidence, not proof of learning.</li>
+</ul>
+
+    </main>
+  </div>
+</body>
+</html>
